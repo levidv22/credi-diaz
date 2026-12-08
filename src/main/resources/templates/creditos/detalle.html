@@ -2335,8 +2335,10 @@
                             th:text="${credito.creditoPromocional
                                 ? 'Crédito rápido promocional'
                                 : (credito.modalidad == T(upeu.edu.pe.credito.entity.ModalidadPago).SEMANAL_COMPUESTO
-                                    ? 'Pago semanal'
-                                    : 'Pago mensual')}">
+    ? 'Pago semanal'
+    : (credito.modalidad == T(upeu.edu.pe.credito.entity.ModalidadPago).QUINCENAL_SIMPLE
+        ? 'Pago quincenal'
+        : 'Pago mensual'))}">
 
                     </span>
 
@@ -2372,8 +2374,10 @@
                             th:text="${credito.creditoPromocional
                                 ? credito.numeroCuotas + (credito.numeroCuotas == 1 ? ' cuota' : ' cuotas') + ' · ' + credito.plazoPromocionalDias + ' días'
                                 : (credito.modalidad == T(upeu.edu.pe.credito.entity.ModalidadPago).SEMANAL_COMPUESTO
-                                    ? credito.numeroCuotas + ' semanas'
-                                    : credito.numeroCuotas + ' meses')}">
+    ? credito.numeroCuotas + ' semanas'
+    : (credito.modalidad == T(upeu.edu.pe.credito.entity.ModalidadPago).QUINCENAL_SIMPLE
+        ? credito.numeroCuotas + ' quincenas'
+        : credito.numeroCuotas + ' meses'))}">
 
                     </span>
 
