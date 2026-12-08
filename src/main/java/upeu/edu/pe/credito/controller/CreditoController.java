@@ -42,6 +42,7 @@ public class CreditoController {
             dto.setUsuarioId(usuario.getId());
             dto.setPlazoSemanas(12);
             dto.setPlazoMeses(3);
+            dto.setPlazoQuincenal(3);
             model.addAttribute("solicitud", dto);
         }
         model.addAttribute("usuario", usuario);
@@ -61,9 +62,14 @@ public class CreditoController {
         Usuario usuario = obtenerUsuarioPrincipal(principal);
         try {
             if (!usuario.getId().equals(dto.getUsuarioId())) throw new IllegalStateException("No puede solicitar un crédito a nombre de otro usuario.");
-            int plazoSeleccionado = dto.getModalidad() == ModalidadPago.SEMANAL_COMPUESTO
-                    ? dto.getPlazoSemanas()
-                    : dto.getPlazoMeses();
+            int plazoSeleccionado = switch (dto.getModalidad()) {
+    case SEMANAL_COMPUESTO -> dto.getPlazoSemanas();
+    case MENSUAL_SIMPLE -> dto.getPlazoMeses();
+    case QUINCENAL_SIMPLE -> dto.getPlazoQuincenal();
+    default -> throw new IllegalArgumentException(
+            "Seleccione una modalidad de crédito válida."
+    );
+};
             Credito credito = creditoService.solicitarCredito(
                     usuario.getId(), dto.getMonto(), dto.getModalidad(), plazoSeleccionado,
                     dto.getMedioDesembolso(), dto.getNombreBanco(),
