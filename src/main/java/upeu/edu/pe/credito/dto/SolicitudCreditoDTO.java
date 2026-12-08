@@ -12,6 +12,7 @@ public class SolicitudCreditoDTO {
     private ModalidadPago modalidad;
     private int plazoMeses;
     private int plazoSemanas;
+    private int plazoQuincenal = 3;
     private MedioDesembolso medioDesembolso;
     private String nombreBanco;
     private String numeroCuenta;
