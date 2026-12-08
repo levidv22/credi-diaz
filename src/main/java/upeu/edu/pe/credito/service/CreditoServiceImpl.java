@@ -138,7 +138,9 @@ public class CreditoServiceImpl implements CreditoService {
     }
 
     private void activarCredito(Credito credito, String comentarioAdmin) {
-        LocalDate inicio = LocalDate.now();
+        LocalDate inicio = LocalDate.now(
+        java.time.ZoneId.of("America/Lima")
+);
         credito.setEstado(EstadoCredito.ACTIVO);
         credito.setFechaInicio(inicio);
         credito.setFechaAprobacion(inicio);
@@ -822,108 +824,205 @@ public class CreditoServiceImpl implements CreditoService {
         List<CuotaCredito> cuotas = credito.getCuotas();
         cuotas.clear();
 
-        if (credito.getModalidad() == ModalidadPago.SEMANAL_COMPUESTO) {
+        
+if (credito.getModalidad() == ModalidadPago.SEMANAL_COMPUESTO) {
 
-            BigDecimal tasa = tasaSemanal(credito.getUsuario(), total);
-            BigDecimal interesTotal = monto.multiply(tasa).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal totalPagar = monto.add(interesTotal).setScale(2, RoundingMode.HALF_UP);
-            BigDecimal cuotaBase = totalPagar.divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
+    // MANTENER LA LÓGICA SEMANAL ORIGINAL
+    BigDecimal tasa = tasaSemanal(credito.getUsuario(), total);
 
-            int[] pesosCapital = pesosCapitalSemanales(total);
-            int sumaPesos = 0;
-            for (int peso : pesosCapital) sumaPesos += peso;
-            BigDecimal sumaCapital = BigDecimal.ZERO;
+    BigDecimal interesTotal = monto.multiply(tasa)
+            .setScale(2, RoundingMode.HALF_UP);
 
-            for (int i = 1; i <= total; i++) {
-                CuotaCredito q = new CuotaCredito();
-                q.setCredito(credito);
-                q.setNumeroCuota(i);
-                q.setMontoCuota(cuotaBase);
+    BigDecimal totalPagar = monto.add(interesTotal)
+            .setScale(2, RoundingMode.HALF_UP);
 
-                BigDecimal capital;
-                if (i < total) {
-                    capital = monto
-                            .multiply(BigDecimal.valueOf(pesosCapital[i - 1]))
-                            .divide(BigDecimal.valueOf(sumaPesos), 2, RoundingMode.HALF_UP);
-                    sumaCapital = sumaCapital.add(capital);
-                } else {
-                    // Ajuste de centavos para que la suma del capital sea exactamente
-                    // igual al principal prestado. Los porcentajes entregados por CREDI DIAZ
-                    // se utilizan como pesos crecientes de distribución.
-                    capital = monto.subtract(sumaCapital).setScale(2, RoundingMode.HALF_UP);
-                }
+    BigDecimal cuotaBase = totalPagar.divide(
+            BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
 
-                BigDecimal interes = cuotaBase.subtract(capital).setScale(2, RoundingMode.HALF_UP);
-                q.setMontoCapital(capital);
-                q.setMontoInteres(interes);
-                q.setFechaVencimiento(inicio.plusWeeks(i));
-                cuotas.add(q);
-            }
+    int[] pesosCapital = pesosCapitalSemanales(total);
+    int sumaPesos = 0;
 
-            credito.setInteresTotalCalculado(interesTotal);
-            credito.setMontoCuota(cuotaBase);
+    for (int peso : pesosCapital) sumaPesos += peso;
 
-        } else if (credito.getModalidad() == ModalidadPago.MENSUAL_SIMPLE) {
+    BigDecimal sumaCapital = BigDecimal.ZERO;
 
-            // Modalidad mensual: 3 meses = 20% total; 5 meses = 30% total.
-            // El interés se calcula una sola vez sobre el capital y se distribuye
-            // junto con el capital en cuotas mensuales iguales.
-            BigDecimal tasaMensualTotal = switch (total) {
-                case 3 -> new BigDecimal("0.20");
-                case 5 -> new BigDecimal("0.30");
-                default -> throw new IllegalStateException(
-                        "La modalidad mensual solo permite 3 o 5 meses.");
-            };
+    for (int i = 1; i <= total; i++) {
+        CuotaCredito q = new CuotaCredito();
+        q.setCredito(credito);
+        q.setNumeroCuota(i);
+        q.setMontoCuota(cuotaBase);
 
-            BigDecimal interesTotal = monto.multiply(tasaMensualTotal)
-                    .setScale(2, RoundingMode.HALF_UP);
-            BigDecimal totalPagar = monto.add(interesTotal)
-                    .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal capital;
 
-            BigDecimal capitalBase = monto.divide(
-                    BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
-            BigDecimal interesBase = interesTotal.divide(
-                    BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
-            BigDecimal totalCuotaBase = capitalBase.add(interesBase)
-                    .setScale(2, RoundingMode.HALF_UP);
+        if (i < total) {
+            capital = monto.multiply(
+                    BigDecimal.valueOf(pesosCapital[i - 1]))
+                    .divide(BigDecimal.valueOf(sumaPesos),
+                            2, RoundingMode.HALF_UP);
 
-            BigDecimal capitalAcumulado = BigDecimal.ZERO;
-            BigDecimal interesAcumulado = BigDecimal.ZERO;
-            BigDecimal cuotasAcumuladas = BigDecimal.ZERO;
-
-            for (int i = 1; i <= total; i++) {
-                boolean ultima = i == total;
-                BigDecimal capital = ultima
-                        ? monto.subtract(capitalAcumulado).setScale(2, RoundingMode.HALF_UP)
-                        : capitalBase;
-                BigDecimal interes = ultima
-                        ? interesTotal.subtract(interesAcumulado).setScale(2, RoundingMode.HALF_UP)
-                        : interesBase;
-                BigDecimal importeCuota = ultima
-                        ? totalPagar.subtract(cuotasAcumuladas).setScale(2, RoundingMode.HALF_UP)
-                        : capital.add(interes).setScale(2, RoundingMode.HALF_UP);
-
-                CuotaCredito q = new CuotaCredito();
-                q.setCredito(credito);
-                q.setNumeroCuota(i);
-                q.setMontoCapital(capital);
-                q.setMontoInteres(interes);
-                q.setMontoCuota(importeCuota);
-                q.setFechaVencimiento(inicio.plusMonths(i));
-                cuotas.add(q);
-
-                capitalAcumulado = capitalAcumulado.add(capital);
-                interesAcumulado = interesAcumulado.add(interes);
-                cuotasAcumuladas = cuotasAcumuladas.add(importeCuota);
-            }
-
-            credito.setInteresTotalCalculado(interesTotal);
-            credito.setMontoCuota(totalCuotaBase);
+            sumaCapital = sumaCapital.add(capital);
         } else {
-            throw new IllegalStateException("La modalidad de crédito seleccionada no es válida.");
+            capital = monto.subtract(sumaCapital)
+                    .setScale(2, RoundingMode.HALF_UP);
         }
+
+        BigDecimal interes = cuotaBase.subtract(capital)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        q.setMontoCapital(capital);
+        q.setMontoInteres(interes);
+        q.setFechaVencimiento(inicio.plusWeeks(i));
+
+        cuotas.add(q);
     }
 
+    credito.setInteresTotalCalculado(interesTotal);
+    credito.setMontoCuota(cuotaBase);
+
+} else if (credito.getModalidad() == ModalidadPago.MENSUAL_SIMPLE) {
+
+    // MANTENER LA LÓGICA MENSUAL ORIGINAL
+    BigDecimal tasaMensualTotal = switch (total) {
+        case 3 -> new BigDecimal("0.20");
+        case 5 -> new BigDecimal("0.30");
+        default -> throw new IllegalStateException(
+                "La modalidad mensual solo permite 3 o 5 meses.");
+    };
+
+    BigDecimal interesTotal = monto.multiply(tasaMensualTotal)
+            .setScale(2, RoundingMode.HALF_UP);
+
+    BigDecimal totalPagar = monto.add(interesTotal)
+            .setScale(2, RoundingMode.HALF_UP);
+
+    BigDecimal capitalBase = monto.divide(
+            BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
+
+    BigDecimal interesBase = interesTotal.divide(
+            BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
+
+    BigDecimal totalCuotaBase = capitalBase.add(interesBase)
+            .setScale(2, RoundingMode.HALF_UP);
+
+    BigDecimal capitalAcumulado = BigDecimal.ZERO;
+    BigDecimal interesAcumulado = BigDecimal.ZERO;
+    BigDecimal cuotasAcumuladas = BigDecimal.ZERO;
+
+    for (int i = 1; i <= total; i++) {
+        boolean ultima = i == total;
+
+        BigDecimal capital = ultima
+                ? monto.subtract(capitalAcumulado)
+                    .setScale(2, RoundingMode.HALF_UP)
+                : capitalBase;
+
+        BigDecimal interes = ultima
+                ? interesTotal.subtract(interesAcumulado)
+                    .setScale(2, RoundingMode.HALF_UP)
+                : interesBase;
+
+        BigDecimal importeCuota = ultima
+                ? totalPagar.subtract(cuotasAcumuladas)
+                    .setScale(2, RoundingMode.HALF_UP)
+                : capital.add(interes)
+                    .setScale(2, RoundingMode.HALF_UP);
+
+        CuotaCredito q = new CuotaCredito();
+        q.setCredito(credito);
+        q.setNumeroCuota(i);
+        q.setMontoCapital(capital);
+        q.setMontoInteres(interes);
+        q.setMontoCuota(importeCuota);
+        q.setFechaVencimiento(inicio.plusMonths(i));
+
+        cuotas.add(q);
+
+        capitalAcumulado = capitalAcumulado.add(capital);
+        interesAcumulado = interesAcumulado.add(interes);
+        cuotasAcumuladas = cuotasAcumuladas.add(importeCuota);
+    }
+
+    credito.setInteresTotalCalculado(interesTotal);
+    credito.setMontoCuota(totalCuotaBase);
+
+} else if (credito.getModalidad() == ModalidadPago.QUINCENAL_SIMPLE) {
+
+    // TASAS QUINCENALES DEFINIDAS EN EL EXCEL
+    BigDecimal tasaQuincenal = switch (total) {
+        case 3 -> new BigDecimal("0.11");
+        case 6 -> new BigDecimal("0.20");
+        case 10 -> new BigDecimal("0.30");
+        default -> throw new IllegalStateException(
+                "El crédito quincenal solo permite 3, 6 o 10 cuotas.");
+    };
+
+    // Interés calculado una sola vez sobre el capital.
+    BigDecimal interesTotal = monto.multiply(tasaQuincenal)
+            .setScale(2, RoundingMode.HALF_UP);
+
+    BigDecimal totalPagar = monto.add(interesTotal)
+            .setScale(2, RoundingMode.HALF_UP);
+
+    // Importe de todas las cuotas.
+    BigDecimal cuotaBase = totalPagar.divide(
+            BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
+
+    BigDecimal capitalBase = monto.divide(
+            BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
+
+    BigDecimal interesBase = interesTotal.divide(
+            BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP);
+
+    BigDecimal capitalAcumulado = BigDecimal.ZERO;
+    BigDecimal interesAcumulado = BigDecimal.ZERO;
+    BigDecimal cuotasAcumuladas = BigDecimal.ZERO;
+
+    for (int i = 1; i <= total; i++) {
+
+        boolean ultima = i == total;
+
+        BigDecimal capital = ultima
+                ? monto.subtract(capitalAcumulado)
+                    .setScale(2, RoundingMode.HALF_UP)
+                : capitalBase;
+
+        BigDecimal interes = ultima
+                ? interesTotal.subtract(interesAcumulado)
+                    .setScale(2, RoundingMode.HALF_UP)
+                : interesBase;
+
+        BigDecimal importeCuota = ultima
+                ? totalPagar.subtract(cuotasAcumuladas)
+                    .setScale(2, RoundingMode.HALF_UP)
+                : cuotaBase;
+
+        CuotaCredito q = new CuotaCredito();
+
+        q.setCredito(credito);
+        q.setNumeroCuota(i);
+        q.setMontoCuota(importeCuota);
+        q.setMontoCapital(capital);
+        q.setMontoInteres(interes);
+
+        // Primera cuota: 14 días después de la aprobación.
+        // Las siguientes: cada 14 días.
+        q.setFechaVencimiento(inicio.plusDays(14L * i));
+
+        cuotas.add(q);
+
+        capitalAcumulado = capitalAcumulado.add(capital);
+        interesAcumulado = interesAcumulado.add(interes);
+        cuotasAcumuladas = cuotasAcumuladas.add(importeCuota);
+    }
+
+    credito.setInteresTotalCalculado(interesTotal);
+    credito.setMontoCuota(cuotaBase);
+
+} else {
+    throw new IllegalStateException(
+            "La modalidad de crédito seleccionada no es válida.");
+}
+    }
     private GarantiaReferido crearGarantiaSolicitud(Credito credito) {
         return garantiaReferidoRepository.findByCredito(credito).orElseGet(() -> {
             Usuario deudor = credito.getUsuario();
@@ -1417,6 +1516,17 @@ public class CreditoServiceImpl implements CreditoService {
             if (plazoMeses == 3 || plazoMeses == 5) return plazoMeses;
             throw new IllegalArgumentException("El pago mensual solo permite las modalidades de 3 meses (20% de interés) o 5 meses (30% de interés).");
         }
+        
+if (modalidad == ModalidadPago.QUINCENAL_SIMPLE) {
+    if (plazoMeses == 3 || plazoMeses == 6 || plazoMeses == 10) {
+        return plazoMeses;
+    }
+
+    throw new IllegalArgumentException(
+            "El pago quincenal solo permite 3, 6 o 10 cuotas."
+    );
+}
+
         throw new IllegalArgumentException("Seleccione una modalidad de crédito válida.");
     }
 
