@@ -949,7 +949,7 @@
 
                                         <!-- SEMANAL -->
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
 
                                             <label class="w-100 h-100">
 
@@ -1009,7 +1009,7 @@
 
                                         <!-- MENSUAL -->
 
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
 
                                             <label class="w-100 h-100">
 
@@ -1062,6 +1062,47 @@
                                             </label>
 
                                         </div>
+                                        
+<!-- QUINCENAL -->
+<div class="col-md-4">
+    <label class="w-100 h-100">
+
+        <input
+            class="option-input"
+            type="radio"
+            th:field="*{modalidad}"
+            value="QUINCENAL_SIMPLE"
+            id="modalidadQuincenal">
+
+        <div class="option-card">
+
+            <div class="option-check">
+                <i class="bi bi-check"></i>
+            </div>
+
+            <div class="option-icon">
+                <i class="bi bi-calendar2-week"></i>
+            </div>
+
+            <div class="option-title">
+                Pago quincenal
+            </div>
+
+            <div class="option-description">
+                Paga cada 14 días con cuotas iguales y sin amortización.
+            </div>
+
+            <span class="option-badge">
+                3 cuotas · 11% |
+                6 cuotas · 20% |
+                10 cuotas · 30%
+            </span>
+
+        </div>
+
+    </label>
+</div>
+
 
                                     </div>
 
@@ -1140,6 +1181,41 @@
                                             Cada cuota incluye una parte del capital y del interés.
                                         </p>
                                     </div>
+
+                                    
+<!-- PLAZO QUINCENAL -->
+<div id="plazoQuincenalWrap" class="mt-4 d-none">
+
+    <label for="plazoQuincenal" class="form-label-custom">
+        Número de cuotas quincenales
+    </label>
+
+    <select
+        id="plazoQuincenal"
+        th:field="*{plazoQuincenal}"
+        class="form-select">
+
+        <option value="3">
+            3 cuotas · 11% de interés total
+        </option>
+
+        <option value="6">
+            6 cuotas · 20% de interés total
+        </option>
+
+        <option value="10">
+            10 cuotas · 30% de interés total
+        </option>
+
+    </select>
+
+    <div class="form-text">
+        La primera cuota vence 14 días después de la aprobación.
+        Las siguientes vencen cada 14 días.
+    </div>
+
+</div>
+
 
                                     <div
                                             id="plazoSemanalWrap"
@@ -1924,1150 +2000,1492 @@
                  JAVASCRIPT
             ========================================================= -->
 
-            <script th:inline="javascript">
+            
+<script th:inline="javascript">
 
-                /* =========================================================
-                   DATOS DEL SERVIDOR
-                ========================================================= */
+    /* =========================================================
+       DATOS DEL SERVIDOR
+    ========================================================= */
 
-                const limiteInicial =
-                    Number(/*[[${usuario.limiteCreditoPermitido}]]*/ 100);
+    const limiteInicial =
+        Number(/*[[${usuario.limiteCreditoPermitido}]]*/ 100);
 
-                const whatsappNumero =
-                    String(/*[[${whatsappAdmin}]]*/ '51915092797');
+    const whatsappNumero =
+        String(/*[[${whatsappAdmin}]]*/ '51915092797');
 
-                const nombreUsuario =
-                    String(/*[[${usuario.nombreCompleto}]]*/ 'Cliente');
-
-
-                /* =========================================================
-                   ELEMENTOS
-                ========================================================= */
-
-                const form =
-                    document.getElementById('solicitudForm');
-
-                const monto =
-                    document.getElementById('monto');
-
-                const limite =
-                    document.getElementById('limiteCredito');
-
-                const score =
-                    document.getElementById('scoreCrediticio');
-
-                const mensual =
-                    document.getElementById('modalidadMensual');
-
-                const semanal =
-                    document.getElementById('modalidadSemanal');
-
-                const plazoMeses =
-                    document.getElementById('plazoMeses');
-
-                const plazoSemanas =
-                    document.getElementById('plazoSemanas');
-
-                const plazoMensualWrap =
-                    document.getElementById('plazoMensualWrap');
-
-                const plazoSemanalWrap =
-                    document.getElementById('plazoSemanalWrap');
-
-                const semanalBadge =
-                    document.getElementById('semanalBadge');
-
-                const datosBanco =
-                    document.getElementById('datosBanco');
-
-                const datosBilletera =
-                    document.getElementById('datosBilletera');
-
-                const resumenPago =
-                    document.getElementById('resumenPago');
-
-                const tablaSimulacion =
-                    document.getElementById('tablaSimulacion');
+    const nombreUsuario =
+        String(/*[[${usuario.nombreCompleto}]]*/ 'Cliente');
 
 
-                /* =========================================================
-                   DINERO
-                ========================================================= */
+    /* =========================================================
+       ELEMENTOS
+    ========================================================= */
 
-                function dinero(valor) {
+    const form =
+        document.getElementById('solicitudForm');
 
-                    return 'S/ ' +
-                        Number(valor || 0).toFixed(2);
+    const monto =
+        document.getElementById('monto');
+
+    const limite =
+        document.getElementById('limiteCredito');
+
+    const score =
+        document.getElementById('scoreCrediticio');
+
+    const mensual =
+        document.getElementById('modalidadMensual');
+
+    const semanal =
+        document.getElementById('modalidadSemanal');
+
+    // NUEVA MODALIDAD QUINCENAL
+    const quincenal =
+        document.getElementById('modalidadQuincenal');
+
+    const plazoMeses =
+        document.getElementById('plazoMeses');
+
+    const plazoSemanas =
+        document.getElementById('plazoSemanas');
+
+    const plazoQuincenal =
+        document.getElementById('plazoQuincenal');
+
+    const plazoMensualWrap =
+        document.getElementById('plazoMensualWrap');
+
+    const plazoSemanalWrap =
+        document.getElementById('plazoSemanalWrap');
+
+    const plazoQuincenalWrap =
+        document.getElementById('plazoQuincenalWrap');
+
+    const semanalBadge =
+        document.getElementById('semanalBadge');
+
+    const datosBanco =
+        document.getElementById('datosBanco');
+
+    const datosBilletera =
+        document.getElementById('datosBilletera');
+
+    const resumenPago =
+        document.getElementById('resumenPago');
+
+    const tablaSimulacion =
+        document.getElementById('tablaSimulacion');
+
+
+    /* =========================================================
+       DINERO
+    ========================================================= */
+
+    function dinero(valor) {
+
+        return 'S/ ' +
+            Number(valor || 0).toFixed(2);
+
+    }
+
+
+    /* =========================================================
+       MODALIDAD
+    ========================================================= */
+
+    function modalidadActual() {
+
+        if (mensual && mensual.checked) {
+            return 'MENSUAL_SIMPLE';
+        }
+
+        if (semanal && semanal.checked) {
+            return 'SEMANAL_COMPUESTO';
+        }
+
+        if (quincenal && quincenal.checked) {
+            return 'QUINCENAL_SIMPLE';
+        }
+
+        return null;
+
+    }
+
+
+    /* =========================================================
+       SCORE / RIESGO
+    ========================================================= */
+
+    function actualizarScoreVisual() {
+
+        const valor =
+            Number(score.textContent || 0);
+
+        const badge =
+            document.getElementById('riskBadge');
+
+        const pointer =
+            document.getElementById('scorePointer');
+
+        const description =
+            document.getElementById('scoreDescription');
+
+        const label =
+            document.getElementById('scoreLabel');
+
+
+        /*
+         * El score se utiliza internamente,
+         * pero NO se muestra al usuario.
+         *
+         * El usuario observa únicamente
+         * el indicador de riesgo.
+         */
+
+        let porcentaje;
+        let texto;
+        let descripcion;
+        let clase;
+
+
+        /*
+         * Clasificación visual:
+         *
+         * 0 - 20       Normal
+         * 21 - 40      Problemas potenciales
+         * 41 - 60      Deficiente
+         * 61 - 80      Dudoso
+         * 81 - 100     Pérdida
+         *
+         * Si tu score utiliza otra escala,
+         * solo habría que modificar esta función.
+         */
+
+        if (valor <= 20) {
+
+            porcentaje = 10;
+            texto = 'Normal';
+
+            descripcion =
+                'Tu comportamiento crediticio se encuentra dentro de un rango normal.';
+
+            clase = 'risk-normal';
+
+            label.textContent =
+                'Buen comportamiento';
+
+        }
+
+        else if (valor <= 40) {
+
+            porcentaje = 30;
+            texto = 'Problemas potenciales';
+
+            descripcion =
+                'Se observan algunos indicadores que requieren atención.';
+
+            clase = 'risk-potential';
+
+            label.textContent =
+                'Requiere atención';
+
+        }
+
+        else if (valor <= 60) {
+
+            porcentaje = 50;
+            texto = 'Deficiente';
+
+            descripcion =
+                'Tu comportamiento presenta indicadores que pueden afectar futuras solicitudes.';
+
+            clase = 'risk-deficient';
+
+            label.textContent =
+                'Comportamiento deficiente';
+
+        }
+
+        else if (valor <= 80) {
+
+            porcentaje = 70;
+            texto = 'Dudoso';
+
+            descripcion =
+                'El comportamiento registrado presenta un nivel de riesgo elevado.';
+
+            clase = 'risk-doubtful';
+
+            label.textContent =
+                'Riesgo elevado';
+
+        }
+
+        else {
+
+            porcentaje = 90;
+            texto = 'Pérdida';
+
+            descripcion =
+                'El historial presenta un nivel de riesgo muy elevado.';
+
+            clase = 'risk-loss';
+
+            label.textContent =
+                'Riesgo muy elevado';
+
+        }
+
+
+        pointer.style.left =
+            porcentaje + '%';
+
+        badge.className =
+            'risk-badge ' + clase;
+
+        badge.innerHTML =
+            '<i class="bi bi-circle-fill"></i> ' +
+            texto;
+
+        description.textContent =
+            descripcion;
+
+    }
+
+
+    /* =========================================================
+       PLAZO
+    ========================================================= */
+
+    function actualizarPlazo() {
+
+        if (!mensual || !semanal || !quincenal) return;
+
+        const esMensual = mensual.checked;
+        const esSemanal = semanal.checked;
+        const esQuincenal = quincenal.checked;
+
+        plazoMensualWrap.classList.toggle(
+            'd-none', !esMensual
+        );
+
+        plazoSemanalWrap.classList.toggle(
+            'd-none', !esSemanal
+        );
+
+        plazoQuincenalWrap.classList.toggle(
+            'd-none', !esQuincenal
+        );
+
+        semanalBadge.style.display =
+            esSemanal ? 'inline-flex' : 'none';
+
+
+        // Reglas del monto según modalidad.
+        monto.min = esMensual ? '2000' : '100';
+        monto.step = esMensual ? '500' : '100';
+        monto.placeholder = esMensual ? '2000' : '100';
+
+
+        const ayuda =
+            document.getElementById('plazoAyuda');
+
+
+        if (esMensual) {
+
+            ayuda.textContent =
+                'Elige 3 meses con 20% de interés o 5 meses con 30% de interés. El monto mínimo es S/ 2,000 y debe avanzar de S/ 500 en S/ 500.';
+
+        }
+
+        else if (esSemanal) {
+
+            ayuda.textContent =
+                'Las opciones y tasas semanales dependen de tu nivel y de tus referidos directos.';
+
+        }
+
+        else if (esQuincenal) {
+
+            ayuda.textContent =
+                'Elige 3, 6 o 10 cuotas. Cada cuota vence cada 14 días. La primera vence 14 días después de la aprobación.';
+
+        }
+
+        else {
+
+            ayuda.textContent =
+                'Selecciona una modalidad para definir el plazo.';
+
+        }
+
+        renderSimulacion();
+
+    }
+
+
+    /* =========================================================
+       SIMULADOR
+    ========================================================= */
+
+    function renderSimulacion() {
+
+        const principal =
+            Number(monto.value || 0);
+
+        const modalidad =
+            modalidadActual();
+
+
+        tablaSimulacion.innerHTML = '';
+
+
+        if (!principal || !modalidad) {
+
+            document.getElementById(
+                'cuotaResumen'
+            ).textContent = dinero(0);
+
+            document.getElementById(
+                'interesResumen'
+            ).textContent = dinero(0);
+
+            document.getElementById(
+                'totalResumen'
+            ).textContent = dinero(0);
+
+            document.getElementById(
+                'explicacionResumen'
+            ).textContent =
+                'Selecciona el monto y la modalidad para ver tu simulación.';
+
+            return;
+
+        }
+
+
+        let filas = [];
+
+        let interesTotal = 0;
+
+        let total = 0;
+
+
+        /* =====================================================
+           SEMANAL
+        ===================================================== */
+
+        if (modalidad === 'SEMANAL_COMPUESTO') {
+
+            const semanas =
+                Number(plazoSemanas.value || 12);
+
+            const opcionSemanal =
+                plazoSemanas.options[plazoSemanas.selectedIndex];
+
+            const tasa =
+                Number(opcionSemanal?.dataset.tasa || 0);
+
+            const pesos = {
+                5: [84,88,92,96,100],
+                6: [83,86,89,91,94,97],
+                8: [78,82,86,89,92,94,96,98],
+                10: [74,78,82,86,89,92,94,96,98,100],
+                12: [70,72,75,77,80,82,84,86,89,91,94,97],
+                20: [59,60,62,64,66,68,70,72,74,76,78,80,82,84,86,89,91,94,96,98]
+            };
+
+            interesTotal =
+                Number((principal * tasa).toFixed(2));
+
+            total =
+                Number((principal + interesTotal).toFixed(2));
+
+            const cuota =
+                Number((total / semanas).toFixed(2));
+
+            const pesosCapital =
+                pesos[semanas];
+
+            const sumaPesos =
+                pesosCapital.reduce((a, b) => a + b, 0);
+
+            let sumaCapital = 0;
+
+
+            for (let i = 1; i <= semanas; i++) {
+
+                let capital;
+
+                if (i < semanas) {
+
+                    capital = Number(
+                        (principal * pesosCapital[i - 1] / sumaPesos).toFixed(2)
+                    );
+
+                    sumaCapital += capital;
+
+                }
+
+                else {
+
+                    capital = Number(
+                        (principal - sumaCapital).toFixed(2)
+                    );
 
                 }
 
 
-                /* =========================================================
-                   MODALIDAD
-                ========================================================= */
+                const interes =
+                    Number((cuota - capital).toFixed(2));
 
-                function modalidadActual() {
 
-                    if (mensual && mensual.checked) {
+                filas.push({
+                    i: i,
+                    pago: cuota,
+                    capital: capital,
+                    interes: interes,
+                    periodo: 'Semana ' + i
+                });
 
-                        return 'MENSUAL_SIMPLE';
+            }
 
-                    }
 
-                    if (semanal && semanal.checked) {
+            document.getElementById(
+                'cuotaResumen'
+            ).textContent = dinero(cuota);
 
-                        return 'SEMANAL_COMPUESTO';
+            document.getElementById(
+                'explicacionResumen'
+            ).textContent =
+                'Pagarás ' + semanas + ' cuotas semanales de ' +
+                dinero(cuota) +
+                '. El interés total es del ' +
+                Math.round(tasa * 100) +
+                '% del monto solicitado.';
 
-                    }
+        }
 
-                    return null;
 
-                }
+        /* =====================================================
+           QUINCENAL: 3 (11%), 6 (20%) O 10 (30%)
+           SIN AMORTIZACIÓN
+        ===================================================== */
 
+        else if (modalidad === 'QUINCENAL_SIMPLE') {
 
-                /* =========================================================
-                   SCORE / RIESGO
-                ========================================================= */
+            const n =
+                Number(plazoQuincenal.value || 3);
 
-                function actualizarScoreVisual() {
 
-                    const valor =
-                        Number(score.textContent || 0);
+            // Intereses definidos en el Excel.
+            const tasas = {
+                3: 0.11,
+                6: 0.20,
+                10: 0.30
+            };
 
-                    const badge =
-                        document.getElementById('riskBadge');
+            const tasa = tasas[n];
 
-                    const pointer =
-                        document.getElementById('scorePointer');
 
-                    const description =
-                        document.getElementById('scoreDescription');
-
-                    const label =
-                        document.getElementById('scoreLabel');
-
-
-                    /*
-                     * El score se utiliza internamente,
-                     * pero NO se muestra al usuario.
-                     *
-                     * El usuario observa únicamente
-                     * el indicador de riesgo.
-                     */
-
-                    let porcentaje;
-
-                    let texto;
-
-                    let descripcion;
-
-                    let clase;
-
-
-                    /*
-                     * Clasificación visual:
-                     *
-                     * 0 - 20       Normal
-                     * 21 - 40      Problemas potenciales
-                     * 41 - 60      Deficiente
-                     * 61 - 80      Dudoso
-                     * 81 - 100     Pérdida
-                     *
-                     * Si tu score utiliza otra escala,
-                     * solo habría que modificar esta función.
-                     */
-
-                    if (valor <= 20) {
-
-                        porcentaje = 10;
-
-                        texto = 'Normal';
-
-                        descripcion =
-                            'Tu comportamiento crediticio se encuentra dentro de un rango normal.';
-
-                        clase = 'risk-normal';
-
-                        label.textContent =
-                            'Buen comportamiento';
-
-                    }
-
-                    else if (valor <= 40) {
-
-                        porcentaje = 30;
-
-                        texto = 'Problemas potenciales';
-
-                        descripcion =
-                            'Se observan algunos indicadores que requieren atención.';
-
-                        clase = 'risk-potential';
-
-                        label.textContent =
-                            'Requiere atención';
-
-                    }
-
-                    else if (valor <= 60) {
-
-                        porcentaje = 50;
-
-                        texto = 'Deficiente';
-
-                        descripcion =
-                            'Tu comportamiento presenta indicadores que pueden afectar futuras solicitudes.';
-
-                        clase = 'risk-deficient';
-
-                        label.textContent =
-                            'Comportamiento deficiente';
-
-                    }
-
-                    else if (valor <= 80) {
-
-                        porcentaje = 70;
-
-                        texto = 'Dudoso';
-
-                        descripcion =
-                            'El comportamiento registrado presenta un nivel de riesgo elevado.';
-
-                        clase = 'risk-doubtful';
-
-                        label.textContent =
-                            'Riesgo elevado';
-
-                    }
-
-                    else {
-
-                        porcentaje = 90;
-
-                        texto = 'Pérdida';
-
-                        descripcion =
-                            'El historial presenta un nivel de riesgo muy elevado.';
-
-                        clase = 'risk-loss';
-
-                        label.textContent =
-                            'Riesgo muy elevado';
-
-                    }
-
-
-                    pointer.style.left =
-                        porcentaje + '%';
-
-
-                    badge.className =
-                        'risk-badge ' + clase;
-
-
-                    badge.innerHTML =
-                        '<i class="bi bi-circle-fill"></i> ' +
-                        texto;
-
-
-                    description.textContent =
-                        descripcion;
-
-                }
-
-
-                /* =========================================================
-                   PLAZO
-                ========================================================= */
-
-                function actualizarPlazo() {
-
-                    if (!mensual || !semanal) return;
-
-                    const esMensual = mensual.checked;
-                    const esSemanal = semanal.checked;
-
-                    plazoMensualWrap.classList.toggle('d-none', !esMensual);
-                    plazoSemanalWrap.classList.toggle('d-none', !esSemanal);
-
-                    semanalBadge.style.display = esSemanal ? 'inline-flex' : 'none';
-
-                    // Reglas del monto según modalidad.
-                    monto.min = esMensual ? '2000' : '100';
-                    monto.step = esMensual ? '500' : '100';
-                    monto.placeholder = esMensual ? '2000' : '100';
-
-
-                    const ayuda = document.getElementById('plazoAyuda');
-
-                    if (esMensual) {
-                        ayuda.textContent = 'Elige 3 meses con 20% de interés o 5 meses con 30% de interés. El monto mínimo es S/ 2,000 y debe avanzar de S/ 500 en S/ 500.';
-                    } else if (esSemanal) {
-                        ayuda.textContent = 'Las opciones y tasas semanales dependen de tu nivel y de tus referidos directos.';
-                    } else {
-                        ayuda.textContent = 'Selecciona una modalidad para definir el plazo.';
-                    }
-
-                    renderSimulacion();
-                }
-
-
-                /* =========================================================
-                   SIMULADOR
-                ========================================================= */
-
-                function renderSimulacion() {
-
-                    const principal =
-                        Number(monto.value || 0);
-
-                    const modalidad =
-                        modalidadActual();
-
-
-                    tablaSimulacion.innerHTML = '';
-
-
-                    if (!principal || !modalidad) {
-
-                        document.getElementById(
-                            'cuotaResumen'
-                        ).textContent = dinero(0);
-
-                        document.getElementById(
-                            'interesResumen'
-                        ).textContent = dinero(0);
-
-                        document.getElementById(
-                            'totalResumen'
-                        ).textContent = dinero(0);
-
-                        document.getElementById(
-                            'explicacionResumen'
-                        ).textContent =
-                            'Selecciona el monto y la modalidad para ver tu simulación.';
-
-                        return;
-
-                    }
-
-
-                    let filas = [];
-
-                    let interesTotal = 0;
-
-                    let total = 0;
-
-
-                    /* =====================================================
-                       SEMANAL
-                    ===================================================== */
-
-                    if (modalidad === 'SEMANAL_COMPUESTO') {
-
-                        const semanas = Number(plazoSemanas.value || 12);
-                        const opcionSemanal = plazoSemanas.options[plazoSemanas.selectedIndex];
-                        const tasa = Number(opcionSemanal?.dataset.tasa || 0);
-                        const pesos = {
-                            5: [84,88,92,96,100],
-                            6: [83,86,89,91,94,97],
-                            8: [78,82,86,89,92,94,96,98],
-                            10: [74,78,82,86,89,92,94,96,98,100],
-                            12: [70,72,75,77,80,82,84,86,89,91,94,97],
-                            20: [59,60,62,64,66,68,70,72,74,76,78,80,82,84,86,89,91,94,96,98]
-                        };
-                        interesTotal = Number((principal * tasa).toFixed(2));
-                        total = Number((principal + interesTotal).toFixed(2));
-                        const cuota = Number((total / semanas).toFixed(2));
-
-                        const pesosCapital = pesos[semanas];
-                        const sumaPesos = pesosCapital.reduce((a,b) => a+b, 0);
-                        let sumaCapital = 0;
-
-                        for (let i = 1; i <= semanas; i++) {
-                            let capital;
-                            if (i < semanas) {
-                                capital = Number((principal * pesosCapital[i-1] / sumaPesos).toFixed(2));
-                                sumaCapital += capital;
-                            } else {
-                                capital = Number((principal - sumaCapital).toFixed(2));
-                            }
-
-                            const interes = Number((cuota - capital).toFixed(2));
-                            filas.push({i:i, pago:cuota, capital:capital, interes:interes, periodo:'Semana ' + i});
-                        }
-
-                        document.getElementById('cuotaResumen').textContent = dinero(cuota);
-                        document.getElementById('explicacionResumen').textContent =
-                            'Pagarás ' + semanas + ' cuotas semanales de ' + dinero(cuota) +
-                            '. El interés total es del ' + Math.round(tasa * 100) + '% del monto solicitado.';
-
-                    }
-
-
-                    /* =====================================================
-                       MENSUAL: 3 MESES (20%) O 5 MESES (30%)
-                    ===================================================== */
-
-                    else {
-
-                        const n = Number(plazoMeses.value || 3);
-                        const tasa = n === 3 ? 0.20 : 0.30;
-
-                        interesTotal = Number((principal * tasa).toFixed(2));
-                        total = Number((principal + interesTotal).toFixed(2));
-
-                        const cuota = Number((total / n).toFixed(2));
-                        const capitalBase = Number((principal / n).toFixed(2));
-                        const interesBase = Number((interesTotal / n).toFixed(2));
-
-                        let capitalAcumulado = 0;
-                        let interesAcumulado = 0;
-                        let pagosAcumulados = 0;
-
-                        for (let i = 1; i <= n; i++) {
-                            const ultima = i === n;
-                            const capital = ultima
-                                ? Number((principal - capitalAcumulado).toFixed(2))
-                                : capitalBase;
-                            const interes = ultima
-                                ? Number((interesTotal - interesAcumulado).toFixed(2))
-                                : interesBase;
-                            const pago = ultima
-                                ? Number((total - pagosAcumulados).toFixed(2))
-                                : Number((capital + interes).toFixed(2));
-
-                            filas.push({
-                                i: i,
-                                pago: pago,
-                                capital: capital,
-                                interes: interes,
-                                periodo: 'Mes ' + i
-                            });
-
-                            capitalAcumulado = Number((capitalAcumulado + capital).toFixed(2));
-                            interesAcumulado = Number((interesAcumulado + interes).toFixed(2));
-                            pagosAcumulados = Number((pagosAcumulados + pago).toFixed(2));
-                        }
-
-                        document.getElementById('cuotaResumen').textContent = dinero(cuota);
-                        document.getElementById('explicacionResumen').textContent =
-                            'Pagarás ' + n + ' cuotas mensuales iguales. ' +
-                            'Se aplica un interés total del ' + Math.round(tasa * 100) +
-                            '% sobre el capital, distribuido entre todas las cuotas.';
-                    }
-
-
-                    /* =====================================================
-                       RESUMEN
-                    ===================================================== */
-
-                    document.getElementById(
-                        'interesResumen'
-                    ).textContent =
-                        dinero(interesTotal);
-
-
-                    document.getElementById(
-                        'totalResumen'
-                    ).textContent =
-                        dinero(total);
-
-
-                    /* =====================================================
-                       TABLA
-                    ===================================================== */
-
-                    filas.forEach(function (fila) {
-
-                        const tr =
-                            document.createElement('tr');
-
-
-                        const tdNumero =
-                            document.createElement('td');
-
-                        tdNumero.className =
-                            'fw-bold';
-
-                        tdNumero.textContent =
-                            fila.i;
-
-
-                        const tdPeriodo =
-                            document.createElement('td');
-
-                        tdPeriodo.textContent =
-                            fila.periodo;
-
-
-                        const tdPago =
-                            document.createElement('td');
-
-                        tdPago.className =
-                            'fw-bold';
-
-                        tdPago.textContent =
-                            dinero(fila.pago);
-
-
-                        tr.appendChild(tdNumero);
-
-                        tr.appendChild(tdPeriodo);
-
-                        tr.appendChild(tdPago);
-
-
-                        tablaSimulacion.appendChild(tr);
-
-                    });
-
-
-                    actualizarUsoLimite();
-
-                }
-
-
-                /* =========================================================
-                   USO DEL LÍMITE
-                ========================================================= */
-
-                function actualizarUsoLimite() {
-
-                    const limiteActual =
-                        Number(
-                            limite.textContent ||
-                            limiteInicial
-                        );
-
-
-                    const valor =
-                        Number(
-                            monto.value || 0
-                        );
-
-
-                    const progress =
-                        document.getElementById(
-                            'limitProgress'
-                        );
-
-
-                    const progressText =
-                        document.getElementById(
-                            'limitProgressText'
-                        );
-
-
-                    if (
-                        !limiteActual ||
-                        limiteActual <= 0
-                    ) {
-
-                        progress.style.width =
-                            '0%';
-
-                        progressText.textContent =
-                            'S/ 0.00 utilizado';
-
-                        return;
-
-                    }
-
-
-                    const porcentaje =
-                        Math.min(
-                            (valor / limiteActual) * 100,
-                            100
-                        );
-
-
-                    progress.style.width =
-                        porcentaje + '%';
-
-
-                    progressText.textContent =
-                        dinero(valor) +
-                        ' solicitado';
-
-                }
-
-
-                /* =========================================================
-                   DESTINO
-                ========================================================= */
-
-                function actualizarDestino() {
-
-                    const banco =
-                        document.getElementById(
-                            'medioBanco'
-                        ).checked;
-
-
-                    const billetera =
-                        document.getElementById(
-                            'medioBilletera'
-                        ).checked;
-
-
-                    datosBanco.style.display =
-                        banco
-                            ? 'block'
-                            : 'none';
-
-
-                    datosBilletera.style.display =
-                        billetera
-                            ? 'block'
-                            : 'none';
-
-
-                    const nombreBanco =
-                        document.querySelector(
-                            '[name="nombreBanco"]'
-                        );
-
-
-                    const numeroCuenta =
-                        document.querySelector(
-                            '[name="numeroCuenta"]'
-                        );
-
-
-                    const cci =
-                        document.querySelector(
-                            '[name="cci"]'
-                        );
-
-
-                    const nombreBilletera =
-                        document.querySelector(
-                            '[name="nombreBilletera"]'
-                        );
-
-
-                    const numeroBilletera =
-                        document.querySelector(
-                            '[name="numeroBilletera"]'
-                        );
-
-
-                    if (nombreBanco) {
-
-                        nombreBanco.required =
-                            banco;
-
-                    }
-
-
-                    if (numeroCuenta) {
-
-                        numeroCuenta.required =
-                            banco;
-
-                    }
-
-
-                    if (cci) {
-
-                        cci.required =
-                            banco;
-
-                    }
-
-
-                    if (nombreBilletera) {
-
-                        nombreBilletera.required =
-                            billetera;
-
-                    }
-
-
-                    if (numeroBilletera) {
-
-                        numeroBilletera.required =
-                            billetera;
-
-                    }
-
-                }
-
-
-                /* =========================================================
-                   WHATSAPP
-                ========================================================= */
-
-                function whatsapp() {
-
-                    const m =
-                        Number(
-                            monto.value || 0
-                        );
-
-
-                    const mod =
-                        modalidadActual();
-
-
-                    let plazo;
-
-
-                    if (
-                        mod ===
-                        'SEMANAL_COMPUESTO'
-                    ) {
-
-                        plazo =
-                            (plazoSemanas.value || 12) + ' semanas';
-
-                    }
-
-                    else {
-
-                        const meses = Number(plazoMeses.value || 3);
-                        const tasaMensual = meses === 3 ? 20 : 30;
-                        plazo = meses + ' meses (' + tasaMensual + '% de interés total)';
-
-                    }
-
-
-                    let medio;
-
-
-                    if (
-                        document.getElementById(
-                            'medioBanco'
-                        ).checked
-                    ) {
-
-                        medio =
-                            'cuenta bancaria';
-
-                    }
-
-                    else if (
-                        document.getElementById(
-                            'medioBilletera'
-                        ).checked
-                    ) {
-
-                        medio =
-                            'billetera digital';
-
-                    }
-
-                    else {
-
-                        medio =
-                            'por definir';
-
-                    }
-
-
-                    let modalidadTexto;
-
-
-                    if (
-                        mod ===
-                        'SEMANAL_COMPUESTO'
-                    ) {
-
-                        modalidadTexto =
-                            'pago semanal';
-
-                    }
-
-                    else if (
-                        mod ===
-                        'MENSUAL_SIMPLE'
-                    ) {
-
-                        modalidadTexto =
-                            'pago mensual';
-
-                    }
-
-                    else {
-
-                        modalidadTexto =
-                            'por definir';
-
-                    }
-
-
-                    const texto =
-                        'Hola, soy ' +
-                        nombreUsuario +
-                        '. Acabo de enviar una solicitud de crédito por S/ ' +
-                        m.toFixed(2) +
-                        ', modalidad ' +
-                        modalidadTexto +
-                        ', plazo de ' +
-                        plazo +
-                        ' y destino de desembolso por ' +
-                        medio +
-                        '. Solicito por favor que puedan revisar y validar mi solicitud.';
-
-
-                    document.getElementById(
-                        'whatsappAdmin'
-                    ).href =
-                        'https://wa.me/' +
-                        whatsappNumero +
-                        '?text=' +
-                        encodeURIComponent(
-                            texto
-                        );
-
-                }
-
-
-                /* =========================================================
-                   SIMULADOR ABRIR / CERRAR
-                ========================================================= */
+            if (tasa === undefined) {
 
                 document.getElementById(
-                    'toggleResumen'
-                ).addEventListener(
-                    'click',
-                    function () {
+                    'explicacionResumen'
+                ).textContent =
+                    'Selecciona 3, 6 o 10 cuotas quincenales.';
 
-                        resumenPago.classList.toggle(
-                            'd-none'
-                        );
+                return;
+
+            }
 
 
-                        document.getElementById(
-                            'toggleIcon'
-                        ).classList.toggle(
-                            'open'
-                        );
+            // Cálculo del interés total.
+            interesTotal =
+                Number((principal * tasa).toFixed(2));
 
-                    }
+
+            // Total del crédito.
+            total =
+                Number((principal + interesTotal).toFixed(2));
+
+
+            // Importe base de cada cuota.
+            const cuota =
+                Number((total / n).toFixed(2));
+
+
+            let pagosAcumulados = 0;
+
+
+            // Todas las cuotas tienen el mismo importe.
+            // La última se ajusta únicamente si existe
+            // una diferencia de redondeo de céntimos.
+            for (let i = 1; i <= n; i++) {
+
+                const ultima = i === n;
+
+                const pago = ultima
+                    ? Number((total - pagosAcumulados).toFixed(2))
+                    : cuota;
+
+
+                filas.push({
+
+                    i: i,
+
+                    pago: pago,
+
+                    periodo: 'Cuota ' + i
+
+                });
+
+
+                pagosAcumulados =
+                    Number((pagosAcumulados + pago).toFixed(2));
+
+            }
+
+
+            document.getElementById(
+                'cuotaResumen'
+            ).textContent = dinero(cuota);
+
+
+            document.getElementById(
+                'explicacionResumen'
+            ).textContent =
+                'Pagarás ' + n +
+                ' cuotas quincenales de ' +
+                dinero(cuota) +
+                '. Se aplica un interés total del ' +
+                Math.round(tasa * 100) +
+                '%. La primera cuota vence 14 días después de la aprobación y las siguientes cada 14 días.';
+
+        }
+
+
+        /* =====================================================
+           MENSUAL: 3 MESES (20%) O 5 MESES (30%)
+        ===================================================== */
+
+        else {
+
+            const n =
+                Number(plazoMeses.value || 3);
+
+            const tasa =
+                n === 3 ? 0.20 : 0.30;
+
+
+            interesTotal =
+                Number((principal * tasa).toFixed(2));
+
+            total =
+                Number((principal + interesTotal).toFixed(2));
+
+
+            const cuota =
+                Number((total / n).toFixed(2));
+
+            const capitalBase =
+                Number((principal / n).toFixed(2));
+
+            const interesBase =
+                Number((interesTotal / n).toFixed(2));
+
+
+            let capitalAcumulado = 0;
+            let interesAcumulado = 0;
+            let pagosAcumulados = 0;
+
+
+            for (let i = 1; i <= n; i++) {
+
+                const ultima = i === n;
+
+                const capital = ultima
+                    ? Number((principal - capitalAcumulado).toFixed(2))
+                    : capitalBase;
+
+                const interes = ultima
+                    ? Number((interesTotal - interesAcumulado).toFixed(2))
+                    : interesBase;
+
+                const pago = ultima
+                    ? Number((total - pagosAcumulados).toFixed(2))
+                    : Number((capital + interes).toFixed(2));
+
+
+                filas.push({
+
+                    i: i,
+
+                    pago: pago,
+
+                    capital: capital,
+
+                    interes: interes,
+
+                    periodo: 'Mes ' + i
+
+                });
+
+
+                capitalAcumulado =
+                    Number((capitalAcumulado + capital).toFixed(2));
+
+                interesAcumulado =
+                    Number((interesAcumulado + interes).toFixed(2));
+
+                pagosAcumulados =
+                    Number((pagosAcumulados + pago).toFixed(2));
+
+            }
+
+
+            document.getElementById(
+                'cuotaResumen'
+            ).textContent = dinero(cuota);
+
+            document.getElementById(
+                'explicacionResumen'
+            ).textContent =
+                'Pagarás ' + n +
+                ' cuotas mensuales iguales. ' +
+                'Se aplica un interés total del ' +
+                Math.round(tasa * 100) +
+                '% sobre el capital, distribuido entre todas las cuotas.';
+
+        }
+
+
+        /* =====================================================
+           RESUMEN
+        ===================================================== */
+
+        document.getElementById(
+            'interesResumen'
+        ).textContent =
+            dinero(interesTotal);
+
+
+        document.getElementById(
+            'totalResumen'
+        ).textContent =
+            dinero(total);
+
+
+        /* =====================================================
+           TABLA
+        ===================================================== */
+
+        filas.forEach(function (fila) {
+
+            const tr =
+                document.createElement('tr');
+
+
+            const tdNumero =
+                document.createElement('td');
+
+            tdNumero.className =
+                'fw-bold';
+
+            tdNumero.textContent =
+                fila.i;
+
+
+            const tdPeriodo =
+                document.createElement('td');
+
+            tdPeriodo.textContent =
+                fila.periodo;
+
+
+            const tdPago =
+                document.createElement('td');
+
+            tdPago.className =
+                'fw-bold';
+
+            tdPago.textContent =
+                dinero(fila.pago);
+
+
+            tr.appendChild(tdNumero);
+
+            tr.appendChild(tdPeriodo);
+
+            tr.appendChild(tdPago);
+
+
+            tablaSimulacion.appendChild(tr);
+
+        });
+
+
+        actualizarUsoLimite();
+
+    }
+
+
+    /* =========================================================
+       USO DEL LÍMITE
+    ========================================================= */
+
+    function actualizarUsoLimite() {
+
+        const limiteActual =
+            Number(
+                limite.textContent ||
+                limiteInicial
+            );
+
+
+        const valor =
+            Number(
+                monto.value || 0
+            );
+
+
+        const progress =
+            document.getElementById(
+                'limitProgress'
+            );
+
+
+        const progressText =
+            document.getElementById(
+                'limitProgressText'
+            );
+
+
+        if (
+            !limiteActual ||
+            limiteActual <= 0
+        ) {
+
+            progress.style.width =
+                '0%';
+
+            progressText.textContent =
+                'S/ 0.00 utilizado';
+
+            return;
+
+        }
+
+
+        const porcentaje =
+            Math.min(
+                (valor / limiteActual) * 100,
+                100
+            );
+
+
+        progress.style.width =
+            porcentaje + '%';
+
+
+        progressText.textContent =
+            dinero(valor) +
+            ' solicitado';
+
+    }
+
+
+    /* =========================================================
+       DESTINO
+    ========================================================= */
+
+    function actualizarDestino() {
+
+        const banco =
+            document.getElementById(
+                'medioBanco'
+            ).checked;
+
+
+        const billetera =
+            document.getElementById(
+                'medioBilletera'
+            ).checked;
+
+
+        datosBanco.style.display =
+            banco
+                ? 'block'
+                : 'none';
+
+
+        datosBilletera.style.display =
+            billetera
+                ? 'block'
+                : 'none';
+
+
+        const nombreBanco =
+            document.querySelector(
+                '[name="nombreBanco"]'
+            );
+
+
+        const numeroCuenta =
+            document.querySelector(
+                '[name="numeroCuenta"]'
+            );
+
+
+        const cci =
+            document.querySelector(
+                '[name="cci"]'
+            );
+
+
+        const nombreBilletera =
+            document.querySelector(
+                '[name="nombreBilletera"]'
+            );
+
+
+        const numeroBilletera =
+            document.querySelector(
+                '[name="numeroBilletera"]'
+            );
+
+
+        if (nombreBanco) {
+
+            nombreBanco.required =
+                banco;
+
+        }
+
+
+        if (numeroCuenta) {
+
+            numeroCuenta.required =
+                banco;
+
+        }
+
+
+        if (cci) {
+
+            cci.required =
+                banco;
+
+        }
+
+
+        if (nombreBilletera) {
+
+            nombreBilletera.required =
+                billetera;
+
+        }
+
+
+        if (numeroBilletera) {
+
+            numeroBilletera.required =
+                billetera;
+
+        }
+
+    }
+
+
+    /* =========================================================
+       WHATSAPP
+    ========================================================= */
+
+    function whatsapp() {
+
+        const m =
+            Number(
+                monto.value || 0
+            );
+
+
+        const mod =
+            modalidadActual();
+
+
+        let plazo;
+
+
+        if (mod === 'SEMANAL_COMPUESTO') {
+
+            plazo =
+                (plazoSemanas.value || 12) + ' semanas';
+
+        }
+
+        else if (mod === 'QUINCENAL_SIMPLE') {
+
+            const n =
+                Number(plazoQuincenal.value || 3);
+
+            const tasas = {
+                3: 11,
+                6: 20,
+                10: 30
+            };
+
+            plazo =
+                n + ' cuotas quincenales (' +
+                tasas[n] +
+                '% de interés total)';
+
+        }
+
+        else if (mod === 'MENSUAL_SIMPLE') {
+
+            const meses =
+                Number(plazoMeses.value || 3);
+
+            const tasaMensual =
+                meses === 3 ? 20 : 30;
+
+            plazo =
+                meses + ' meses (' +
+                tasaMensual +
+                '% de interés total)';
+
+        }
+
+        else {
+
+            plazo = 'por definir';
+
+        }
+
+
+        let medio;
+
+
+        if (
+            document.getElementById(
+                'medioBanco'
+            ).checked
+        ) {
+
+            medio =
+                'cuenta bancaria';
+
+        }
+
+        else if (
+            document.getElementById(
+                'medioBilletera'
+            ).checked
+        ) {
+
+            medio =
+                'billetera digital';
+
+        }
+
+        else {
+
+            medio =
+                'por definir';
+
+        }
+
+
+        let modalidadTexto;
+
+
+        if (mod === 'SEMANAL_COMPUESTO') {
+
+            modalidadTexto =
+                'pago semanal';
+
+        }
+
+        else if (mod === 'MENSUAL_SIMPLE') {
+
+            modalidadTexto =
+                'pago mensual';
+
+        }
+
+        else if (mod === 'QUINCENAL_SIMPLE') {
+
+            modalidadTexto =
+                'pago quincenal';
+
+        }
+
+        else {
+
+            modalidadTexto =
+                'por definir';
+
+        }
+
+
+        const texto =
+            'Hola, soy ' +
+            nombreUsuario +
+            '. Acabo de enviar una solicitud de crédito por S/ ' +
+            m.toFixed(2) +
+            ', modalidad ' +
+            modalidadTexto +
+            ', plazo de ' +
+            plazo +
+            ' y destino de desembolso por ' +
+            medio +
+            '. Solicito por favor que puedan revisar y validar mi solicitud.';
+
+
+        document.getElementById(
+            'whatsappAdmin'
+        ).href =
+            'https://wa.me/' +
+            whatsappNumero +
+            '?text=' +
+            encodeURIComponent(texto);
+
+    }
+
+
+    /* =========================================================
+       SIMULADOR ABRIR / CERRAR
+    ========================================================= */
+
+    document.getElementById(
+        'toggleResumen'
+    ).addEventListener(
+        'click',
+        function () {
+
+            resumenPago.classList.toggle(
+                'd-none'
+            );
+
+
+            document.getElementById(
+                'toggleIcon'
+            ).classList.toggle(
+                'open'
+            );
+
+        }
+    );
+
+
+    /* =========================================================
+       EVENTOS MONTO
+    ========================================================= */
+
+    monto.addEventListener(
+        'input',
+        function () {
+
+            renderSimulacion();
+
+            whatsapp();
+
+        }
+    );
+
+
+    /* =========================================================
+       EVENTOS MODALIDAD
+    ========================================================= */
+
+    semanal.addEventListener(
+        'change',
+        function () {
+
+            actualizarPlazo();
+
+            whatsapp();
+
+        }
+    );
+
+
+    plazoSemanas.addEventListener(
+        'change',
+        function () {
+
+            renderSimulacion();
+
+            whatsapp();
+
+        }
+    );
+
+
+    mensual.addEventListener(
+        'change',
+        function () {
+
+            actualizarPlazo();
+
+            whatsapp();
+
+        }
+    );
+
+
+    // NUEVO EVENTO: MODALIDAD QUINCENAL
+    quincenal.addEventListener(
+        'change',
+        function () {
+
+            actualizarPlazo();
+
+            whatsapp();
+
+        }
+    );
+
+
+    /* =========================================================
+       EVENTO PLAZO
+    ========================================================= */
+
+    plazoMeses.addEventListener(
+        'change',
+        function () {
+
+            renderSimulacion();
+
+            whatsapp();
+
+        }
+    );
+
+
+    // NUEVO EVENTO: PLAZO QUINCENAL
+    plazoQuincenal.addEventListener(
+        'change',
+        function () {
+
+            renderSimulacion();
+
+            whatsapp();
+
+        }
+    );
+
+
+    /* =========================================================
+       EVENTOS DESTINO
+    ========================================================= */
+
+    document.getElementById(
+        'medioBanco'
+    ).addEventListener(
+        'change',
+        function () {
+
+            actualizarDestino();
+
+            whatsapp();
+
+        }
+    );
+
+
+    document.getElementById(
+        'medioBilletera'
+    ).addEventListener(
+        'change',
+        function () {
+
+            actualizarDestino();
+
+            whatsapp();
+
+        }
+    );
+
+
+    /* =========================================================
+       VALIDACIÓN FORMULARIO
+    ========================================================= */
+
+    form.addEventListener(
+        'submit',
+        function (event) {
+
+            const valor =
+                Number(
+                    monto.value || 0
                 );
 
 
-                /* =========================================================
-                   EVENTOS MONTO
-                ========================================================= */
-
-                monto.addEventListener(
-                    'input',
-                    function () {
-
-                        renderSimulacion();
-
-                        whatsapp();
-
-                    }
+            const limiteActual =
+                Number(
+                    limite.textContent ||
+                    limiteInicial
                 );
 
 
-                /* =========================================================
-                   EVENTOS MODALIDAD
-                ========================================================= */
-
-                semanal.addEventListener(
-                    'change',
-                    function () {
-                        actualizarPlazo();
-                        whatsapp();
-                    }
-                );
-
-                plazoSemanas.addEventListener(
-                    'change',
-                    function () {
-                        renderSimulacion();
-                        whatsapp();
-                    }
-                );
-
-
-                mensual.addEventListener(
-                    'change',
-                    function () {
-
-                        actualizarPlazo();
-
-                        whatsapp();
-
-                    }
-                );
-
-
-                /* =========================================================
-                   EVENTO PLAZO
-                ========================================================= */
-
-                plazoMeses.addEventListener(
-                    'change',
-                    function () {
-
-                        renderSimulacion();
-
-                        whatsapp();
-
-                    }
-                );
-
-
-                /* =========================================================
-                   EVENTOS DESTINO
-                ========================================================= */
-
+            const error =
                 document.getElementById(
-                    'medioBanco'
-                ).addEventListener(
-                    'change',
-                    function () {
+                    'montoError'
+                );
 
-                        actualizarDestino();
 
-                        whatsapp();
+            error.classList.add(
+                'd-none'
+            );
 
+
+            /* VALIDACIÓN SEGÚN MODALIDAD */
+
+            const esMensual =
+                mensual && mensual.checked;
+
+            const esQuincenal =
+                quincenal && quincenal.checked;
+
+            const minimo =
+                esMensual ? 2000 : 100;
+
+            const incremento =
+                esMensual ? 500 : 100;
+
+
+            if (valor < minimo) {
+
+                event.preventDefault();
+
+                error.textContent = esMensual
+                    ? 'El monto mínimo para pago mensual es S/ 2,000.'
+                    : 'El monto mínimo permitido es S/ 100.';
+
+                error.classList.remove('d-none');
+
+                monto.focus();
+
+                return;
+
+            }
+
+
+            if (valor % incremento !== 0) {
+
+                event.preventDefault();
+
+                error.textContent = esMensual
+                    ? 'El pago mensual solo permite múltiplos de S/ 500: S/ 2,000, S/ 2,500, S/ 3,000, etc.'
+                    : 'El pago semanal o quincenal debe ser múltiplo de S/ 100.';
+
+                error.classList.remove('d-none');
+
+                monto.focus();
+
+                return;
+
+            }
+
+
+            if (
+                esMensual &&
+                ![3, 5].includes(Number(plazoMeses.value))
+            ) {
+
+                event.preventDefault();
+
+                error.textContent =
+                    'Selecciona la modalidad mensual de 3 o 5 meses.';
+
+                error.classList.remove('d-none');
+
+                plazoMeses.focus();
+
+                return;
+
+            }
+
+
+            // NUEVA VALIDACIÓN QUINCENAL
+            if (
+                esQuincenal &&
+                ![3, 6, 10].includes(Number(plazoQuincenal.value))
+            ) {
+
+                event.preventDefault();
+
+                error.textContent =
+                    'El crédito quincenal solo permite 3, 6 o 10 cuotas.';
+
+                error.classList.remove('d-none');
+
+                plazoQuincenal.focus();
+
+                return;
+
+            }
+
+
+            /* LÍMITE */
+
+            if (
+                valor > limiteActual
+            ) {
+
+                event.preventDefault();
+
+                error.textContent =
+                    'El monto supera tu límite actual de ' +
+                    dinero(limiteActual) +
+                    '.';
+
+                error.classList.remove(
+                    'd-none'
+                );
+
+                monto.focus();
+
+                return;
+
+            }
+
+
+            /*
+             * Evitar doble envío.
+             */
+
+            const submitButton =
+                form.querySelector(
+                    'button[type="submit"]'
+                );
+
+
+            if (submitButton) {
+
+                submitButton.disabled =
+                    true;
+
+                submitButton.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2"></span>' +
+                    'Enviando solicitud...';
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       SINCRONIZAR CAPACIDAD
+    ========================================================= */
+
+    async function sincronizarCapacidad() {
+
+        try {
+
+            const respuesta =
+                await fetch(
+                    '/creditos/capacidad',
+                    {
+                        headers: {
+                            'Accept':
+                                'application/json'
+                        },
+                        cache:
+                            'no-store'
                     }
                 );
 
 
-                document.getElementById(
-                    'medioBilletera'
-                ).addEventListener(
-                    'change',
-                    function () {
+            if (
+                !respuesta.ok
+            ) {
 
-                        actualizarDestino();
+                return;
 
-                        whatsapp();
+            }
 
-                    }
-                );
 
+            const data =
+                await respuesta.json();
 
-                /* =========================================================
-                   VALIDACIÓN FORMULARIO
-                ========================================================= */
 
-                form.addEventListener(
-                    'submit',
-                    function (event) {
+            if (
+                data.score !== undefined
+            ) {
 
-                        const valor =
-                            Number(
-                                monto.value || 0
-                            );
-
-
-                        const limiteActual =
-                            Number(
-                                limite.textContent ||
-                                limiteInicial
-                            );
-
-
-                        const error =
-                            document.getElementById(
-                                'montoError'
-                            );
-
-
-                        error.classList.add(
-                            'd-none'
-                        );
-
-
-                        /* VALIDACIÓN SEGÚN MODALIDAD */
-                        const esMensual = mensual && mensual.checked;
-                        const minimo = esMensual ? 2000 : 100;
-                        const incremento = esMensual ? 500 : 100;
-
-                        if (valor < minimo) {
-                            event.preventDefault();
-                            error.textContent = esMensual
-                                ? 'El monto mínimo para pago mensual es S/ 2,000.'
-                                : 'El monto mínimo permitido es S/ 100.';
-                            error.classList.remove('d-none');
-                            monto.focus();
-                            return;
-                        }
-
-                        if (valor % incremento !== 0) {
-                            event.preventDefault();
-                            error.textContent = esMensual
-                                ? 'El pago mensual solo permite múltiplos de S/ 500: S/ 2,000, S/ 2,500, S/ 3,000, etc.'
-                                : 'El pago semanal debe ser múltiplo de S/ 100.';
-                            error.classList.remove('d-none');
-                            monto.focus();
-                            return;
-                        }
-
-                        if (esMensual && ![3, 5].includes(Number(plazoMeses.value))) {
-                            event.preventDefault();
-                            error.textContent = 'Selecciona la modalidad mensual de 3 o 5 meses.';
-                            error.classList.remove('d-none');
-                            plazoMeses.focus();
-                            return;
-                        }
-
-
-                        /* LÍMITE */
-
-                        if (
-                            valor > limiteActual
-                        ) {
-
-                            event.preventDefault();
-
-                            error.textContent =
-                                'El monto supera tu límite actual de ' +
-                                dinero(limiteActual) +
-                                '.';
-
-                            error.classList.remove(
-                                'd-none'
-                            );
-
-                            monto.focus();
-
-                            return;
-
-                        }
-
-
-                        /*
-                         * Evitar doble envío.
-                         */
-
-                        const submitButton =
-                            form.querySelector(
-                                'button[type="submit"]'
-                            );
-
-
-                        submitButton.disabled =
-                            true;
-
-
-                        submitButton.innerHTML =
-                            '<span class="spinner-border spinner-border-sm me-2"></span>' +
-                            'Enviando solicitud...';
-
-                    }
-                );
-
-
-                /* =========================================================
-                   SINCRONIZAR CAPACIDAD
-                ========================================================= */
-
-                async function sincronizarCapacidad() {
-
-                    try {
-
-                        const respuesta =
-                            await fetch(
-                                '/creditos/capacidad',
-                                {
-                                    headers: {
-                                        'Accept':
-                                            'application/json'
-                                    },
-                                    cache:
-                                        'no-store'
-                                }
-                            );
-
-
-                        if (
-                            !respuesta.ok
-                        ) {
-
-                            return;
-
-                        }
-
-
-                        const data =
-                            await respuesta.json();
-
-
-                        if (
-                            data.score !== undefined
-                        ) {
-
-                            score.textContent =
-                                data.score;
-
-                            actualizarScoreVisual();
-
-                        }
-
-
-                        if (
-                            data.limite !== undefined
-                        ) {
-
-                            limite.textContent =
-                                Number(
-                                    data.limite
-                                ).toFixed(2);
-
-                        }
-
-
-                        renderSimulacion();
-
-
-                        actualizarUsoLimite();
-
-
-                    }
-
-                    catch (error) {
-
-                        /*
-                         * Si el endpoint no está disponible,
-                         * se mantienen los datos entregados
-                         * inicialmente por Thymeleaf.
-                         */
-
-                    }
-
-                }
-
-
-                /* =========================================================
-                   INICIALIZACIÓN
-                ========================================================= */
+                score.textContent =
+                    data.score;
 
                 actualizarScoreVisual();
 
-                actualizarPlazo();
-
-                actualizarDestino();
-
-                // La sección de garantía es informativa y no requiere inicialización JavaScript.
-
-                renderSimulacion();
-
-                actualizarUsoLimite();
-
-                whatsapp();
+            }
 
 
-                /*
-                 * Sincronización periódica de capacidad.
-                 */
+            if (
+                data.limite !== undefined
+            ) {
 
-                setInterval(
-                    sincronizarCapacidad,
-                    10000
-                );
+                limite.textContent =
+                    Number(
+                        data.limite
+                    ).toFixed(2);
 
-            </script>
+            }
+
+
+            renderSimulacion();
+
+            actualizarUsoLimite();
+
+        }
+
+        catch (error) {
+
+            /*
+             * Si el endpoint no está disponible,
+             * se mantienen los datos entregados
+             * inicialmente por Thymeleaf.
+             */
+
+        }
+
+    }
+
+
+    /* =========================================================
+       INICIALIZACIÓN
+    ========================================================= */
+
+    actualizarScoreVisual();
+
+    actualizarPlazo();
+
+    actualizarDestino();
+
+    // La sección de garantía es informativa
+    // y no requiere inicialización JavaScript.
+
+    renderSimulacion();
+
+    actualizarUsoLimite();
+
+    whatsapp();
+
+
+    /*
+     * Sincronización periódica de capacidad.
+     */
+
+    setInterval(
+        sincronizarCapacidad,
+        10000
+    );
+
+</script>
+
 
 
             <!-- =========================================================
