@@ -30,6 +30,9 @@ public class Pago {
     @Column(nullable = false, length = 20)
     private MetodoPago metodo;
 
+    @Column(name = "numero_operacion", length = 100)
+private String numeroOperacion;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private OrigenPago origen;
