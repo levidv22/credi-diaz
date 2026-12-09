@@ -10,8 +10,25 @@ public interface CreditoService {
     Credito aprobarCredito(Long creditoId, String comentarioAdmin);
     Credito rechazarCredito(Long creditoId, String comentarioAdmin);
     CuotaCredito pagarCuota(Long cuotaId, BigDecimal montoPagado, MetodoPago metodo, Long usuarioPagoId);
-    Pago registrarComprobante(Long cuotaId, BigDecimal monto, MetodoPago metodo, Long usuarioId, byte[] comprobante, String contentType);
-    Pago registrarPagoAdmin(Long cuotaId, BigDecimal monto, MetodoPago metodo, byte[] comprobante, String contentType, String comentario);
+    Pago registrarComprobante(
+        Long cuotaId,
+        BigDecimal monto,
+        MetodoPago metodo,
+        Long usuarioId,
+        byte[] comprobante,
+        String contentType,
+        String numeroOperacion
+);
+
+Pago registrarPagoAdmin(
+        Long cuotaId,
+        BigDecimal monto,
+        MetodoPago metodo,
+        byte[] comprobante,
+        String contentType,
+        String comentario,
+        String numeroOperacion
+);
     Pago aprobarPago(Long pagoId, String comentario);
     Pago rechazarPago(Long pagoId, String comentario);
     BigDecimal calcularMontoAmortizacion(Long creditoId);
