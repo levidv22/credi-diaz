@@ -275,7 +275,15 @@ public class CreditoServiceImpl implements CreditoService {
 
     @Override
     @Transactional
-    public Pago registrarComprobante(Long cuotaId, BigDecimal monto, MetodoPago metodo, Long usuarioId, byte[] comprobante, String contentType) {
+    public Pago registrarComprobante(
+        Long cuotaId,
+        BigDecimal monto,
+        MetodoPago metodo,
+        Long usuarioId,
+        byte[] comprobante,
+        String contentType,
+        String numeroOperacion
+) {
         CuotaCredito cuota = cuotaCreditoRepository.findById(cuotaId).orElseThrow(() -> new IllegalArgumentException("Cuota no encontrada."));
         Credito credito = cuota.getCredito();
         if (amortizacionRepository.existsByCreditoAndEstadoIn(credito, List.of(EstadoPago.PENDIENTE_APROBACION, EstadoPago.REVISION_MANUAL)))
@@ -304,6 +312,11 @@ public class CreditoServiceImpl implements CreditoService {
         pago.setMonto(total);
         pago.setFechaPago(LocalDateTime.now());
         pago.setMetodo(metodo);
+        pago.setNumeroOperacion(
+        numeroOperacion == null || numeroOperacion.isBlank()
+                ? null
+                : numeroOperacion.trim()
+);
         pago.setOrigen(OrigenPago.DEUDOR);
         pago.setComprobante(comprobante);
         pago.setComprobanteContentType(contentType);
@@ -326,7 +339,15 @@ public class CreditoServiceImpl implements CreditoService {
 
     @Override
     @Transactional
-    public Pago registrarPagoAdmin(Long cuotaId, BigDecimal monto, MetodoPago metodo, byte[] comprobante, String contentType, String comentario) {
+    public Pago registrarPagoAdmin(
+        Long cuotaId,
+        BigDecimal monto,
+        MetodoPago metodo,
+        byte[] comprobante,
+        String contentType,
+        String comentario,
+        String numeroOperacion
+) {
         CuotaCredito cuota = cuotaCreditoRepository.findById(cuotaId)
                 .orElseThrow(() -> new IllegalArgumentException("Cuota no encontrada."));
         if (cuota.isPagado()) throw new IllegalStateException("La cuota ya se encuentra pagada.");
@@ -372,6 +393,11 @@ public class CreditoServiceImpl implements CreditoService {
         pago.setMonto(total);
         pago.setFechaPago(LocalDateTime.now());
         pago.setMetodo(metodo);
+        pago.setNumeroOperacion(
+        numeroOperacion == null || numeroOperacion.isBlank()
+                ? null
+                : numeroOperacion.trim()
+);
         pago.setOrigen(OrigenPago.ADMIN);
         pago.setEstado(EstadoPago.APROBADO);
         pago.setComprobante(comprobante);
