@@ -179,6 +179,7 @@ public class AdminController {
     @PostMapping(value="/creditos/{id}/cuota/{cuotaId}/pagar", consumes="multipart/form-data")
     @PreAuthorize("hasRole('ADMIN')")
     public String pagarCuotaAdmin(@PathVariable Long id, @PathVariable Long cuotaId, @RequestParam BigDecimal monto,
+                                  @RequestParam(required = false) String numeroOperacion,
                                   @RequestParam MetodoPago metodo, @RequestParam(required=false) MultipartFile comprobante,
                                   @RequestParam(required=false) String comentario, RedirectAttributes ra) {
         try {
@@ -189,7 +190,15 @@ public class AdminController {
             }
             byte[] bytes = comprobante != null && !comprobante.isEmpty() ? comprobante.getBytes() : null;
             String contentType = comprobante != null && !comprobante.isEmpty() ? comprobante.getContentType() : null;
-            creditoService.registrarPagoAdmin(cuotaId, monto, metodo, bytes, contentType, comentario);
+            creditoService.registrarPagoAdmin(
+        cuotaId,
+        monto,
+        metodo,
+        bytes,
+        contentType,
+        comentario,
+        numeroOperacion
+);
             ra.addFlashAttribute("mensajeExito", "Cuota pagada correctamente por ADMIN.");
         } catch (Exception e) {
             ra.addFlashAttribute("mensajeError", e.getMessage());
