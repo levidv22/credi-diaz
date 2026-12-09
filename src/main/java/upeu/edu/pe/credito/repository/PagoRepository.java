@@ -13,4 +13,8 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
     boolean existsByCuotaAndEstadoIn(CuotaCredito cuota, java.util.Collection<EstadoPago> estados);
     List<Pago> findAllByOrderByFechaPagoDesc();
     boolean existsByCuota_Credito(upeu.edu.pe.credito.entity.Credito credito);
+    List<Pago> findByCuota_Credito_IdAndEstado(
+        Long creditoId,
+        EstadoPago estado
+);
 }
