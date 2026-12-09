@@ -232,15 +232,59 @@ public class CreditoController {
         } catch(Exception e) { ra.addFlashAttribute("mensajeError",e.getMessage()); return "redirect:/creditos/mis-creditos"; }
     }
 
-    @PostMapping(value="/cuotas/{id}/pagar", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String enviarPago(@PathVariable Long id, @RequestParam BigDecimal monto, @RequestParam MetodoPago metodo, @RequestParam MultipartFile comprobante, Principal principal, RedirectAttributes ra) {
-        try {
-            Pago pago=creditoService.registrarComprobante(id,monto,metodo,obtenerUsuarioPrincipal(principal).getId(),comprobante.getBytes(),comprobante.getContentType());
-            if (pago.getEstado()==EstadoPago.REVISION_MANUAL) ra.addFlashAttribute("mensajeInfo","El comprobante no pudo validarse automáticamente y quedó marcado para revisión del ADMIN.");
-            else ra.addFlashAttribute("mensajeInfo","Comprobante enviado. La cuota seguirá pendiente hasta la aprobación del ADMIN.");
-            return "redirect:/creditos/detalle/"+pago.getCuota().getCredito().getId();
-        } catch(Exception e) { ra.addFlashAttribute("mensajeError",e.getMessage()); return "redirect:/creditos/cuotas/"+id+"/pagar"; }
+    
+@PostMapping(
+        value = "/cuotas/{id}/pagar",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+)
+public String enviarPago(
+        @PathVariable Long id,
+        @RequestParam BigDecimal monto,
+        @RequestParam MetodoPago metodo,
+        @RequestParam MultipartFile comprobante,
+        @RequestParam(required = false) String numeroOperacion,
+        Principal principal,
+        RedirectAttributes ra
+) {
+    try {
+
+        Pago pago = creditoService.registrarComprobante(
+                id,
+                monto,
+                metodo,
+                obtenerUsuarioPrincipal(principal).getId(),
+                comprobante.getBytes(),
+                comprobante.getContentType(),
+                numeroOperacion
+        );
+
+        if (pago.getEstado() == EstadoPago.REVISION_MANUAL) {
+
+            ra.addFlashAttribute(
+                    "mensajeInfo",
+                    "El comprobante quedó marcado para revisión manual."
+            );
+
+        } else {
+
+            ra.addFlashAttribute(
+                    "mensajeInfo",
+                    "Comprobante enviado. La cuota seguirá pendiente hasta la aprobación del ADMIN."
+            );
+
+        }
+
+        return "redirect:/creditos/detalle/"
+                + pago.getCuota().getCredito().getId();
+
+    } catch (Exception e) {
+
+        ra.addFlashAttribute("mensajeError", e.getMessage());
+
+        return "redirect:/creditos/cuotas/" + id + "/pagar";
+
     }
+}
 
     @GetMapping("/{id}/amortizar")
     public String formularioAmortizacion(@PathVariable Long id, Principal principal, Model model, RedirectAttributes ra) {
