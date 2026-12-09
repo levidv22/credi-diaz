@@ -3003,6 +3003,15 @@
                                             class="payment-status">
 
                                     </span>
+                                                <a th:if="${p.estado.name() == 'APROBADO'}"
+   th:href="@{/creditos/pagos/{id}/comprobante-pago(id=${p.id})}"
+   class="btn btn-sm btn-outline-primary">
+
+    <i class="bi bi-receipt me-1"></i>
+
+    Ver comprobante
+
+</a>
 
 
                                                 <span
