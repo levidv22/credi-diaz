@@ -1,0 +1,833 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Comprobante de pago</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f1f5f9;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #171717;
+        }
+
+        .toolbar {
+            max-width: 1200px;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar a,
+        .toolbar button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-back {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-download {
+            background: #12366e;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #0b2856;
+        }
+
+        /* COMPROBANTE */
+
+        #comprobante {
+            width: 1200px;
+            height: 756px;
+            margin: 0 auto;
+            background: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .receipt-header {
+            height: 148px;
+            background: #12366e;
+            color: white;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            align-items: center;
+            padding: 0 42px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand img {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .brand-name {
+            color: #d9bf7e;
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .brand-subtitle {
+            margin-top: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .receipt-heading {
+            text-align: center;
+        }
+
+        .receipt-heading h1 {
+            color: #d9bf7e;
+            font-size: 21px;
+            margin: 0 0 8px;
+            white-space: nowrap;
+        }
+
+        .receipt-number {
+            display: inline-block;
+            min-width: 210px;
+            padding: 8px 18px;
+            background: white;
+            color: #12366e;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .receipt-number span {
+            color: #c4a766;
+        }
+
+        .header-date {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .date-field {
+            text-align: center;
+        }
+
+        .date-field label {
+            display: block;
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .date-field span {
+            display: block;
+            min-width: 52px;
+            padding: 9px 5px;
+            background: white;
+            color: #172033;
+            font-size: 14px;
+        }
+
+        .date-field.year span {
+            min-width: 65px;
+        }
+
+        .receipt-content {
+            height: 608px;
+            padding: 30px 42px 0;
+            position: relative;
+        }
+
+        .customer-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            height: 25px;
+        }
+
+        .customer-name {
+            flex: 1;
+            border-bottom: 2px dotted #888;
+            padding-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #bca56f;
+            font-size: 16px;
+            font-weight: 800;
+            margin: 24px 0 19px;
+        }
+
+        .payment-info {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 14px;
+            margin-bottom: 19px;
+        }
+
+        .field-value {
+            display: inline-block;
+            min-width: 90px;
+            text-align: center;
+            border-bottom: 2px dotted #999;
+            padding: 0 5px 4px;
+        }
+
+        .payment-type {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .payment-type input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            accent-color: #12366e;
+        }
+
+        .operation-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            margin-top: 23px;
+        }
+
+        .operation-value {
+            flex: 1;
+            border-bottom: 2px dotted #999;
+            padding: 0 5px 5px;
+        }
+
+        .amount-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 42px;
+        }
+
+        .amount-card {
+            height: 98px;
+            border: 3px solid #12366e;
+            border-radius: 13px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .amount-card-title {
+            height: 33px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #12366e;
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .amount-card-value {
+            height: 62px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 90px;
+            margin: 36px 28px 0;
+        }
+
+        .signature-box {
+            height: 120px;
+            text-align: center;
+            position: relative;
+        }
+
+        .signature-image {
+            height: 75px;
+            width: 220px;
+            object-fit: contain;
+            position: absolute;
+            left: 50%;
+            bottom: 37px;
+            transform: translateX(-50%);
+        }
+
+        .signature-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 37px;
+            border-top: 1.5px solid #555;
+        }
+
+        .signature-label {
+            position: absolute;
+            width: 100%;
+            bottom: 0;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .receipt-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 39px;
+            background: #12366e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 23px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .receipt-footer .valid {
+            color: #d9bf7e;
+        }
+
+        @media(max-width: 1250px) {
+            body {
+                padding: 12px;
+            }
+
+            .receipt-scroll {
+                overflow-x: auto;
+                padding-bottom: 12px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="toolbar">
+
+    <a class="btn-back"
+       th:href="@{/creditos/detalle/{id}(id=${credito.id})}">
+        <i class="bi bi-arrow-left"></i>
+        Volver
+    </a>
+
+    <button class="btn-download"
+            type="button"
+            onclick="descargarComprobante()">
+
+        <i class="bi bi-download"></i>
+        Descargar comprobante PNG
+
+    </button>
+
+</div>
+
+
+<div class="receipt-scroll">
+
+    <div id="comprobante">
+
+        <!-- CABECERA -->
+
+        <header class="receipt-header">
+
+            <div class="brand">
+
+                <img th:src="@{/images/icono.jpg}"
+                     alt="Logo CREDI DIAZ">
+
+                <div>
+
+                    <div class="brand-name">
+                        CREDI - DIAZ
+                    </div>
+
+                    <div class="brand-subtitle">
+                        ENTIDAD FINANCIERA - CRÉDITO Y FINANZAS
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="receipt-heading">
+
+                <h1>COMPROBANTE DE PAGO</h1>
+
+                <div class="receipt-number">
+                    <span>N°</span>
+                    <span th:text="${#numbers.formatInteger(pago.id, 6)}">
+                        000039
+                    </span>
+                </div>
+
+            </div>
+
+
+            <div class="header-date">
+
+                <div class="date-field">
+
+                    <label>DÍA</label>
+
+                    <span th:text="${#temporals.format(fechaComprobante, 'dd')}">
+                        08
+                    </span>
+
+                </div>
+
+                <div class="date-field">
+
+                    <label>MES</label>
+
+                    <span th:text="${#temporals.format(fechaComprobante, 'MM')}">
+                        12
+                    </span>
+
+                </div>
+
+                <div class="date-field year">
+
+                    <label>AÑO</label>
+
+                    <span th:text="${#temporals.format(fechaComprobante, 'yyyy')}">
+                        2026
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENIDO -->
+
+        <main class="receipt-content">
+
+            <div class="customer-line">
+
+                <span>Señor(a):</span>
+
+                <span class="customer-name"
+                      th:text="${credito.usuario.nombreCompleto}">
+                    Nombre del cliente
+                </span>
+
+            </div>
+
+
+            <div class="section-title">
+                DETALLES DE PAGO
+            </div>
+
+
+            <!-- PLAZO Y MODALIDAD -->
+
+            <div class="payment-info">
+
+                <span>PLAZO:</span>
+
+                <span class="field-value"
+                      th:text="${#numbers.formatInteger(credito.numeroCuotas, 2)}">
+                    06
+                </span>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${credito.modalidad.name() == 'SEMANAL_COMPUESTO'}"
+                           disabled>
+
+                    Semanas
+
+                </label>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${credito.modalidad.name() == 'QUINCENAL_SIMPLE'}"
+                           disabled>
+
+                    Quincena
+
+                </label>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${credito.modalidad.name() == 'MENSUAL_SIMPLE'}"
+                           disabled>
+
+                    Mensual
+
+                </label>
+
+
+                <span style="margin-left:12px;">|</span>
+
+                <span>N° CUOTA:</span>
+
+                <span class="field-value"
+                      th:text="${#numbers.formatInteger(credito.numeroCuotas, 2)}">
+                    06
+                </span>
+
+                <span>de</span>
+
+                <span class="field-value"
+                      th:text="${#numbers.formatInteger(cuota.numeroCuota, 2)}">
+                    06
+                </span>
+
+            </div>
+
+
+            <!-- FORMA DE PAGO -->
+
+            <div class="payment-info">
+
+                <span>FORMA DE PAGO:</span>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${pago.metodo.name() == 'TRANSFERENCIA'}"
+                           disabled>
+
+                    TRANSFERENCIA
+
+                </label>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${pago.metodo.name() == 'YAPE'}"
+                           disabled>
+
+                    YAPE
+
+                </label>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${pago.metodo.name() == 'PLIN'}"
+                           disabled>
+
+                    PLIN
+
+                </label>
+
+
+                <label class="payment-type">
+
+                    <input type="radio"
+                           th:checked="${pago.metodo.name() == 'EFECTIVO'}"
+                           disabled>
+
+                    EFECTIVO
+
+                </label>
+
+            </div>
+
+
+            <!-- OPERACIÓN -->
+
+            <div class="operation-line">
+
+                <span>N° OPERACIÓN/COD SEG:</span>
+
+                <span class="operation-value"
+                      th:text="${#strings.isEmpty(pago.numeroOperacion) ? 'No registrado' : pago.numeroOperacion}">
+                    741
+                </span>
+
+            </div>
+
+
+            <!-- IMPORTES -->
+
+            <div class="amount-cards">
+
+                <div class="amount-card">
+
+                    <div class="amount-card-title">
+                        TOTAL A PAGAR:
+                    </div>
+
+                    <div class="amount-card-value">
+
+                        <span>S/.</span>
+
+                        <span th:text="${#numbers.formatDecimal(totalCredito, 1, 2)}">
+                            1,110.00
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="amount-card">
+
+                    <div class="amount-card-title">
+                        A CUENTA:
+                    </div>
+
+                    <div class="amount-card-value">
+
+                        <span>S/.</span>
+
+                        <span th:text="${#numbers.formatDecimal(pago.monto, 1, 2)}">
+                            370.00
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="amount-card">
+
+                    <div class="amount-card-title">
+                        SALDO:
+                    </div>
+
+                    <div class="amount-card-value">
+
+                        <span>S/.</span>
+
+                        <span th:text="${#numbers.formatDecimal(saldo, 1, 2)}">
+                            740.00
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FIRMAS -->
+
+            <div class="signatures">
+
+                <div class="signature-box">
+
+                    <img th:if="${tieneFirma}"
+                         th:src="@{/comprobantes/firma}"
+                         class="signature-image"
+                         alt="Firma del prestamista">
+
+                    <div class="signature-line"></div>
+
+                    <div class="signature-label">
+
+                        FIRMA PRESTAMISTA
+
+                        <br>
+
+                        DNI: 47927707
+
+                    </div>
+
+                </div>
+
+
+                <div class="signature-box">
+
+                    <div class="signature-line"></div>
+
+                    <div class="signature-label">
+
+                        FIRMA DEUDOR
+
+                        <br>
+
+                        DNI:
+                        <span th:text="${credito.usuario.dni}">
+                            00000000
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <!-- FOOTER -->
+
+        <footer class="receipt-footer">
+
+            <span>
+                FINANCIERA-CREDI-DIAZ |
+                RUC: 10479277074 |
+                Jr. Amargura 361, Ucrania |
+                Tel. +51 915092797
+            </span>
+
+            <span class="valid">
+                VÁLIDO CON SELLO Y FIRMA
+            </span>
+
+        </footer>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    async function descargarComprobante() {
+
+        const boton =
+            document.querySelector('.btn-download');
+
+        try {
+
+            boton.disabled = true;
+            boton.textContent = 'Generando imagen...';
+
+            const elemento =
+                document.getElementById('comprobante');
+
+            // Esperar a que carguen las imágenes.
+            const imagenes = Array.from(
+                elemento.querySelectorAll('img')
+            );
+
+            await Promise.all(
+                imagenes.map(img => {
+
+                    if (img.complete) {
+                        return Promise.resolve();
+                    }
+
+                    return new Promise(resolve => {
+
+                        img.onload = resolve;
+                        img.onerror = resolve;
+
+                    });
+
+                })
+            );
+
+            const canvas = await html2canvas(elemento, {
+
+                scale: 2,
+
+                backgroundColor: '#ffffff',
+
+                useCORS: true,
+
+                width: 1200,
+
+                height: 756,
+
+                windowWidth: 1200,
+
+                logging: false
+
+            });
+
+            const enlace =
+                document.createElement('a');
+
+            enlace.download =
+                'Comprobante_CREDI_DIAZ_' +
+                document.querySelector('.receipt-number').innerText.trim().replace(/\s+/g, '_') +
+                '.png';
+
+            enlace.href =
+                canvas.toDataURL('image/png');
+
+            enlace.click();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                'No se pudo generar el comprobante. Intenta nuevamente.'
+            );
+
+        } finally {
+
+            boton.disabled = false;
+
+            boton.innerHTML =
+                '<i class="bi bi-download"></i> Descargar comprobante PNG';
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
